@@ -1,0 +1,47 @@
+# Argus example configuration.
+# Copy to ~/.argus/config.toml and edit.
+# Precedence: built-in defaults < this file < ARGUS_* environment variables.
+
+# --- Proxy listener ---------------------------------------------------------
+# Keep this on localhost. Binding elsewhere exposes an intercepting proxy to
+# other machines and requires `argus start --allow-remote`.
+host = "127.0.0.1"
+port = 8080
+
+# --- Scope (controls ACTIVE features only) ----------------------------------
+# Hosts that `argus replay` is allowed to send requests to.
+# Matching is suffix based: "example.com" matches api.example.com but never
+# notexample.com or example.com.evil.net. "*.example.com" matches subdomains only.
+# EMPTY (the default) means replay is blocked entirely.
+in_scope_hosts = ["example.com", "*.example.com"]
+
+# Record only traffic to in-scope hosts at all (default: record everything the
+# proxied browser sends, which also captures third-party trackers and the like).
+capture_scope_only = false
+
+# --- Replay safety -----------------------------------------------------------
+replay_rate_limit_per_minute = 30
+replay_timeout_seconds = 20.0
+replay_max_redirects = 5
+replay_verify_tls = true
+
+# --- Storage -----------------------------------------------------------------
+# data_dir = "~/.argus"
+# db_path  = "~/.argus/argus.db"
+# ca_dir   = "~/.argus/ca"
+
+# Bodies up to this size live inside the database (and are text-searchable);
+# larger ones are written to files under data_dir/bodies/.
+max_inline_body_bytes = 1_000_000
+# Bodies above this size are streamed through the proxy un-buffered and only
+# their size is recorded.
+max_body_capture_bytes = 50_000_000
+
+# --- Replay: default headers (keep this table LAST: in TOML, every key after a
+# [table] header belongs to that table) ---------------------------------------
+# Headers added to every replayed request unless you set them yourself.
+# Many bug bounty programs require an identifying header on all test traffic.
+# (Passive capture cannot add headers to your browser's requests; configure
+# that in the browser, or use an extension for it.)
+[replay_extra_headers]
+# "X-HackerOne-Research" = "your-h1-username"

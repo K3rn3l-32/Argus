@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+
+# Local data: captured traffic, DB, CA keys — never committed.
+*.db
+*.db-journal
+ca/
+.argus/
+
+.ruff_cache/
+exports/
+*.har
